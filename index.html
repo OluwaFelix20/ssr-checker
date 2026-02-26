@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSR Checker — Server-Side Rendering Analysis Tool</title>
+  <meta name="description" content="Analyze server-side rendering implementation across multiple websites. Visual comparisons, quality scores, bulk processing, and professional PDF reports.">
+  <meta name="keywords" content="SSR checker, server-side rendering, SEO analysis, web performance, SSR audit">
+  <meta property="og:title" content="SSR Checker — Server-Side Rendering Analysis Tool">
+  <meta property="og:description" content="Comprehensive SSR analysis with visual comparisons, quality scoring, and bulk processing.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ========== HEADER ========== -->
+  <header class="site-header" id="header">
+    <div class="header-inner">
+      <a href="/" class="logo-link">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.9"/>
+            <rect x="16" y="2" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.5"/>
+            <rect x="2" y="16" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.5"/>
+            <rect x="16" y="16" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.2"/>
+          </svg>
+        </div>
+        <span class="logo-text">SSR Checker</span>
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#analyzer" class="nav-link">Analyzer</a>
+        <a href="#results" class="nav-link">Results</a>
+        <a href="#docs" class="nav-link">Docs</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#analyzer" class="btn btn-primary btn-sm">Start Analyzing</a>
+        <button class="mobile-menu-btn" id="menuBtn" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========== HERO ========== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="grid-overlay"></div>
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="glow glow-3"></div>
+      <div class="scan-line"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Open-Source SSR Analysis Tool
+      </div>
+
+      <h1 class="hero-title">
+        See What Search<br>Engines <span class="title-highlight">Actually See</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Load every page twice — with and without JavaScript — then compare. 
+        Get visual diffs, quality scores, and actionable reports that reveal 
+        exactly how your SSR implementation performs.
+      </p>
+
+      <div class="hero-cta">
+        <a href="#analyzer" class="btn btn-primary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Analyze a Website
+        </a>
+        <a href="#docs" class="btn btn-ghost btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Documentation
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number" data-target="250">0</span><span class="stat-suffix">+</span>
+          <span class="stat-label">URLs per batch</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="100">0</span>
+          <span class="stat-label">Quality score range</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" data-target="4">0</span>
+          <span class="stat-label">File formats supported</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="terminal-window">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="terminal-title">ssr-analysis.log</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <div class="terminal-line" data-delay="0">
+            <span class="t-prompt">$</span> <span class="t-cmd">ssr-checker analyze</span> <span class="t-flag">--url</span> <span class="t-value">https://example.com</span>
+          </div>
+          <div class="terminal-line" data-delay="600">
+            <span class="t-info">▸</span> Loading server-rendered version <span class="t-dim">(JS disabled)</span>...
+          </div>
+          <div class="terminal-line" data-delay="1200">
+            <span class="t-success">✓</span> Server render captured <span class="t-dim">— 1.2s, 847 DOM nodes</span>
+          </div>
+          <div class="terminal-line" data-delay="1800">
+            <span class="t-info">▸</span> Loading client-rendered version <span class="t-dim">(JS enabled)</span>...
+          </div>
+          <div class="terminal-line" data-delay="2400">
+            <span class="t-success">✓</span> Client render captured <span class="t-dim">— 2.8s, 1,243 DOM nodes</span>
+          </div>
+          <div class="terminal-line" data-delay="3000">
+            <span class="t-info">▸</span> Comparing versions...
+          </div>
+          <div class="terminal-line" data-delay="3600">
+            <span class="t-success">✓</span> Analysis complete
+          </div>
+          <div class="terminal-line result-line" data-delay="4200">
+            <span class="t-dim">───────────────────────────────────</span>
+          </div>
+          <div class="terminal-line result-line" data-delay="4400">
+            SSR Status: <span class="t-success-bold">ENABLED</span>
+          </div>
+          <div class="terminal-line result-line" data-delay="4600">
+            Content Match: <span class="t-cyan">92%</span>
+          </div>
+          <div class="terminal-line result-line" data-delay="4800">
+            Quality Score: <span class="t-cyan">87</span><span class="t-dim">/100</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FEATURES ========== -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Capabilities</span>
+        <h2 class="section-title">Everything You Need to<br>Audit SSR at Scale</h2>
+        <p class="section-desc">From single-page analysis to bulk processing of thousands of URLs — with visual evidence and professional reports.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card feature-card-large">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+              <line x1="12" y1="3" x2="12" y2="17" stroke-dasharray="2 2" opacity="0.5"/>
+            </svg>
+          </div>
+          <h3>Dual-Load Visual Comparison</h3>
+          <p>Every URL loaded twice in headless Chrome — once with JavaScript disabled, once enabled. Side-by-side screenshots reveal exactly what's server-rendered vs client-rendered.</p>
+          <div class="feature-preview">
+            <div class="preview-pane">
+              <div class="preview-label">Server Render</div>
+              <div class="preview-content server">
+                <div class="preview-bar"></div>
+                <div class="preview-block w80"></div>
+                <div class="preview-block w60"></div>
+                <div class="preview-row">
+                  <div class="preview-box"></div>
+                  <div class="preview-box"></div>
+                  <div class="preview-box"></div>
+                </div>
+                <div class="preview-block w40"></div>
+              </div>
+            </div>
+            <div class="preview-divider">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </div>
+            <div class="preview-pane">
+              <div class="preview-label">Client Render</div>
+              <div class="preview-content client">
+                <div class="preview-bar"></div>
+                <div class="preview-block w80"></div>
+                <div class="preview-block w60"></div>
+                <div class="preview-row">
+                  <div class="preview-box filled"></div>
+                  <div class="preview-box filled"></div>
+                  <div class="preview-box filled"></div>
+                </div>
+                <div class="preview-block w90"></div>
+                <div class="preview-block w70 extra"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </div>
+          <h3>Bulk Processing</h3>
+          <p>Upload CSV, Excel, TXT, or JSON files. Auto-detects URL columns. Process 1,000+ URLs with configurable concurrency and smart retry.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <h3>Quality Scoring</h3>
+          <p>0–100 quality score based on content match percentage, DOM structure parity, load performance, and meta tag analysis. Clear verdicts: Enabled, Partial, or Disabled.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+          <h3>PDF Reports</h3>
+          <p>Executive summaries, screenshot galleries, individual page analyses, performance charts, and technical recommendations — ready for clients.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <h3>Performance Metrics</h3>
+          <p>Server vs client load times, DOM node deltas, JavaScript dependency counts, and rendering performance breakdowns for each URL.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M3 9h18"/>
+              <path d="M9 21V9"/>
+            </svg>
+          </div>
+          <h3>Web Dashboard</h3>
+          <p>Real-time progress tracking, interactive charts, searchable result tables, drag-and-drop upload, and mobile-responsive interface.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HOW IT WORKS ========== -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Process</span>
+        <h2 class="section-title">Three Steps to<br>Complete SSR Audit</h2>
+      </div>
+
+      <div class="steps-container">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-content">
+            <h3>Upload Your URLs</h3>
+            <p>Drop a CSV, Excel, TXT, or JSON file containing your URLs — or paste a single URL for quick analysis. The tool auto-detects URL columns in structured files.</p>
+            <div class="step-formats">
+              <span class="format-tag">.csv</span>
+              <span class="format-tag">.xlsx</span>
+              <span class="format-tag">.txt</span>
+              <span class="format-tag">.json</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-connector">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-dim)" stroke-width="1.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+          </svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-content">
+            <h3>Dual-Load Analysis</h3>
+            <p>Each URL is loaded in headless Chrome twice — with JavaScript disabled to capture server output, then with JavaScript enabled to capture client output. Screenshots and DOM data are collected.</p>
+            <div class="step-visual">
+              <div class="load-indicator">
+                <div class="load-bar">
+                  <div class="load-fill" style="width: 100%"></div>
+                </div>
+                <span>JS Off → Capture</span>
+              </div>
+              <div class="load-indicator">
+                <div class="load-bar">
+                  <div class="load-fill" style="width: 100%"></div>
+                </div>
+                <span>JS On → Capture</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-connector">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-dim)" stroke-width="1.5">
+            <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+          </svg>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-content">
+            <h3>Reports & Insights</h3>
+            <p>Get a comprehensive PDF report with executive summary, side-by-side screenshots, quality scores, performance data, and actionable technical recommendations.</p>
+            <div class="step-outputs">
+              <span class="output-tag">📊 PDF Report</span>
+              <span class="output-tag">📸 Screenshots</span>
+              <span class="output-tag">📋 JSON Export</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LIVE ANALYZER ========== -->
+  <section class="analyzer" id="analyzer">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Try It</span>
+        <h2 class="section-title">Analyze a Website</h2>
+        <p class="section-desc">Enter a URL below to run a simulated SSR analysis and see the kind of insights the tool generates.</p>
+      </div>
+
+      <div class="analyzer-container">
+        <div class="analyzer-input-area">
+          <div class="input-group">
+            <div class="input-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
+            <input type="url" id="urlInput" placeholder="https://example.com" autocomplete="url">
+            <button class="btn btn-primary" id="analyzeBtn" onclick="runAnalysis()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              Analyze
+            </button>
+          </div>
+
+          <div class="quick-urls">
+            <span class="quick-label">Try:</span>
+            <button class="quick-url" onclick="setUrl('https://nextjs.org')">nextjs.org</button>
+            <button class="quick-url" onclick="setUrl('https://react.dev')">react.dev</button>
+            <button class="quick-url" onclick="setUrl('https://vuejs.org')">vuejs.org</button>
+            <button class="quick-url" onclick="setUrl('https://angular.dev')">angular.dev</button>
+          </div>
+        </div>
+
+        <!-- Upload Area -->
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-divider">
+            <span>or upload a file for bulk analysis</span>
+          </div>
+          <div class="upload-dropzone" id="dropzone">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-dim)" stroke-width="1.5">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p>Drag & drop your file here</p>
+            <span class="upload-formats">CSV, Excel, TXT, or JSON</span>
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.txt,.json" hidden>
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+          </div>
+        </div>
+
+        <!-- Progress Area -->
+        <div class="analysis-progress" id="progressArea" style="display:none;">
+          <div class="progress-header">
+            <div class="progress-status">
+              <div class="spinner"></div>
+              <span id="progressText">Initializing analysis...</span>
+            </div>
+            <span class="progress-percent" id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-steps" id="progressSteps"></div>
+        </div>
+
+        <!-- Results Area -->
+        <div class="analysis-results" id="resultsArea" style="display:none;">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RESULTS SHOWCASE ========== -->
+  <section class="results-showcase" id="results">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Output</span>
+        <h2 class="section-title">What Your Report<br>Looks Like</h2>
+        <p class="section-desc">Professional-grade analysis you can share with clients, teams, and stakeholders.</p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="showcase-card">
+          <div class="showcase-header">
+            <h4>SSR Status Classification</h4>
+          </div>
+          <div class="showcase-body">
+            <div class="status-row enabled">
+              <div class="status-icon">✅</div>
+              <div class="status-info">
+                <span class="status-label">SSR Enabled</span>
+                <span class="status-desc">&gt;70% content match</span>
+              </div>
+              <div class="status-bar"><div class="status-fill" style="width:85%"></div></div>
+              <span class="status-pct">85%</span>
+            </div>
+            <div class="status-row partial">
+              <div class="status-icon">⚠️</div>
+              <div class="status-info">
+                <span class="status-label">SSR Partial</span>
+                <span class="status-desc">30–70% content match</span>
+              </div>
+              <div class="status-bar"><div class="status-fill" style="width:52%"></div></div>
+              <span class="status-pct">52%</span>
+            </div>
+            <div class="status-row disabled">
+              <div class="status-icon">❌</div>
+              <div class="status-info">
+                <span class="status-label">SSR Disabled</span>
+                <span class="status-desc">&lt;30% content match</span>
+              </div>
+              <div class="status-bar"><div class="status-fill" style="width:12%"></div></div>
+              <span class="status-pct">12%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-card showcase-score">
+          <div class="showcase-header">
+            <h4>Quality Score Breakdown</h4>
+          </div>
+          <div class="showcase-body">
+            <div class="score-ring-container">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="8"/>
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--cyan)" stroke-width="8" 
+                  stroke-dasharray="327" stroke-dashoffset="52" stroke-linecap="round"
+                  transform="rotate(-90 60 60)" class="score-arc"/>
+              </svg>
+              <div class="score-value">
+                <span class="score-num">84</span>
+                <span class="score-max">/100</span>
+              </div>
+            </div>
+            <div class="score-metrics">
+              <div class="metric-row"><span>Content Match</span><span class="metric-val good">92%</span></div>
+              <div class="metric-row"><span>DOM Parity</span><span class="metric-val good">78%</span></div>
+              <div class="metric-row"><span>Load Performance</span><span class="metric-val ok">71%</span></div>
+              <div class="metric-row"><span>Meta Tags</span><span class="metric-val good">95%</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-card showcase-perf">
+          <div class="showcase-header">
+            <h4>Performance Comparison</h4>
+          </div>
+          <div class="showcase-body">
+            <div class="perf-chart">
+              <div class="perf-metric">
+                <span class="perf-label">Load Time</span>
+                <div class="perf-bars">
+                  <div class="perf-bar-group">
+                    <div class="perf-bar server" style="width:35%"><span>1.2s</span></div>
+                    <span class="bar-label">Server</span>
+                  </div>
+                  <div class="perf-bar-group">
+                    <div class="perf-bar client" style="width:70%"><span>2.8s</span></div>
+                    <span class="bar-label">Client</span>
+                  </div>
+                </div>
+              </div>
+              <div class="perf-metric">
+                <span class="perf-label">DOM Nodes</span>
+                <div class="perf-bars">
+                  <div class="perf-bar-group">
+                    <div class="perf-bar server" style="width:55%"><span>847</span></div>
+                    <span class="bar-label">Server</span>
+                  </div>
+                  <div class="perf-bar-group">
+                    <div class="perf-bar client" style="width:80%"><span>1,243</span></div>
+                    <span class="bar-label">Client</span>
+                  </div>
+                </div>
+              </div>
+              <div class="perf-metric">
+                <span class="perf-label">JS Files</span>
+                <div class="perf-bars">
+                  <div class="perf-bar-group">
+                    <div class="perf-bar server" style="width:0%"><span>0</span></div>
+                    <span class="bar-label">Server</span>
+                  </div>
+                  <div class="perf-bar-group">
+                    <div class="perf-bar client" style="width:45%"><span>14</span></div>
+                    <span class="bar-label">Client</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== DOCS ========== -->
+  <section class="docs" id="docs">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Getting Started</span>
+        <h2 class="section-title">Quick Setup Guide</h2>
+      </div>
+
+      <div class="docs-grid">
+        <div class="docs-main">
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">bash</span>
+              <button class="copy-btn" onclick="copyCode(this)" data-code="git clone &lt;repository-url&gt;
+cd Check SSR
+python -m venv ssr-checker-env
+source ssr-checker-env/bin/activate
+pip install -r requirements.txt
+python run.py">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="code-comment"># Clone and enter the project</span>
+<span class="code-prompt">$</span> git clone &lt;repository-url&gt;
+<span class="code-prompt">$</span> cd Check SSR
+
+<span class="code-comment"># Create virtual environment</span>
+<span class="code-prompt">$</span> python -m venv ssr-checker-env
+<span class="code-prompt">$</span> source ssr-checker-env/bin/activate
+
+<span class="code-comment"># Install and run</span>
+<span class="code-prompt">$</span> pip install -r requirements.txt
+<span class="code-prompt">$</span> python run.py
+
+<span class="code-comment"># Open http://localhost:5000 in your browser</span></code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">python</span>
+              <button class="copy-btn" onclick="copyCode(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <pre><code><span class="code-keyword">import</span> asyncio
+<span class="code-keyword">from</span> src.core.ssr_detector <span class="code-keyword">import</span> SSRDetector
+
+<span class="code-keyword">async def</span> <span class="code-func">analyze</span>():
+    detector = SSRDetector()
+    result = <span class="code-keyword">await</span> detector.analyze_url(<span class="code-string">'https://example.com'</span>)
+    <span class="code-func">print</span>(<span class="code-string">f'SSR Enabled: <span class="code-accent">{result.is_ssr_enabled}</span>'</span>)
+    <span class="code-func">print</span>(<span class="code-string">f'Quality Score: <span class="code-accent">{result.ssr_quality_score}</span>'</span>)
+
+asyncio.run(analyze())</code></pre>
+          </div>
+        </div>
+
+        <div class="docs-sidebar">
+          <div class="requirements-card">
+            <h4>System Requirements</h4>
+            <ul class="req-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Python 3.8+
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Chrome / Chromium
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                4GB+ RAM recommended
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                Stable internet connection
+              </li>
+            </ul>
+          </div>
+
+          <div class="requirements-card">
+            <h4>Supported Inputs</h4>
+            <div class="input-formats">
+              <div class="format-item">
+                <div class="format-icon">📄</div>
+                <div>
+                  <strong>CSV</strong>
+                  <span>One URL per row, auto-detects column</span>
+                </div>
+              </div>
+              <div class="format-item">
+                <div class="format-icon">📊</div>
+                <div>
+                  <strong>Excel (.xlsx, .xls)</strong>
+                  <span>Any sheet with URL column</span>
+                </div>
+              </div>
+              <div class="format-item">
+                <div class="format-icon">📝</div>
+                <div>
+                  <strong>Text (.txt)</strong>
+                  <span>One URL per line</span>
+                </div>
+              </div>
+              <div class="format-item">
+                <div class="format-icon">🔧</div>
+                <div>
+                  <strong>JSON</strong>
+                  <span>Array of URLs or objects</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="perf-table-card">
+            <h4>Performance Guide</h4>
+            <table class="perf-table">
+              <thead>
+                <tr><th>URLs</th><th>Workers</th><th>~Time</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>&lt;100</td><td>3</td><td>5–15 min</td></tr>
+                <tr><td>100–500</td><td>3–5</td><td>15–45 min</td></tr>
+                <tr><td>500–1K</td><td>5</td><td>45–90 min</td></tr>
+                <tr><td>1K+</td><td>5–8</td><td>1.5+ hrs</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CTA ========== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <div class="cta-bg">
+          <div class="cta-glow"></div>
+        </div>
+        <div class="cta-content">
+          <h2>Ready to Audit Your SSR?</h2>
+          <p>Start analyzing websites in minutes. Upload your URLs, get visual comparisons, quality scores, and client-ready reports.</p>
+          <div class="cta-actions">
+            <a href="#analyzer" class="btn btn-primary btn-lg">Start Free Analysis</a>
+            <a href="https://github.com" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+              </svg>
+              View on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="logo-link">
+            <div class="logo-icon">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <rect x="2" y="2" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.9"/>
+                <rect x="16" y="2" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.5"/>
+                <rect x="2" y="16" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.5"/>
+                <rect x="16" y="16" width="10" height="10" rx="2" fill="var(--cyan)" opacity="0.2"/>
+              </svg>
+            </div>
+            <span class="logo-text">SSR Checker</span>
+          </div>
+          <p class="footer-tagline">Professional server-side rendering analysis for the modern web. Visual comparisons, quality scoring, and actionable reports.</p>
+        </div>
+
+        <div class="footer-links">
+          <div class="footer-col">
+            <h5>Product</h5>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#analyzer">Analyzer</a>
+            <a href="#results">Results</a>
+          </div>
+          <div class="footer-col">
+            <h5>Resources</h5>
+            <a href="#docs">Documentation</a>
+            <a href="#">API Reference</a>
+            <a href="#">Changelog</a>
+            <a href="#">Support</a>
+          </div>
+          <div class="footer-col">
+            <h5>Connect</h5>
+            <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://spinah.com" target="_blank" rel="noopener">Spinah</a>
+            <a href="mailto:hello@spinah.com">Contact</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-credits">
+          <span>&copy; 2025 SSR Checker. All rights reserved.</span>
+        </div>
+        <div class="footer-built-by">
+          <span>Built by</span>
+          <a href="https://spinah.com" target="_blank" rel="noopener" class="spinah-badge">
+            <img src="https://spinah.com/wp-content/uploads/2025/01/spinah_cyan_png.png" alt="Spinah" class="spinah-logo">
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+    </svg>
+  </button>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
